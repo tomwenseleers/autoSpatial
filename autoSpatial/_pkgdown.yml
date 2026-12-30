@@ -1,0 +1,36 @@
+url: https://tomwenseleers.github.io/autoSpatial/
+destination: ../docs
+template:
+  bootstrap: 5
+  bootswatch: flatly
+
+navbar:
+  structure:
+    left: [intro, reference, articles]
+    right: [search, github]
+  components:
+    articles:
+      text: Articles
+      menu:
+      - text: Getting Started with autoSpatial
+        href: articles/autoSpatial.html
+      - text: Benchmarks, NC SIDS Disease Mapping & 10k-Spot Visium ZINB
+        href: articles/benchmarks.html
+
+reference:
+- title: Spatial & Spatiotemporal GLMMs
+  contents:
+  - spatial_glmm
+  - bym2_precision
+  - spatial_basis
+- title: Inference, Kriging, Extractors & Spatial-Block Validation
+  contents:
+  - confint.autoSpatial
+  - autoSpatial_extractors
+  - predict_spatial
+  - split_spatial_blocks
+  - validate_spatial
+- title: Simulation & Plotting
+  contents:
+  - sim_spatial
+  - plot.autoSpatial

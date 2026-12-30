@@ -1,0 +1,125 @@
+% =============================================================================
+% Journal of the Royal Statistical Society: Series C (Applied Statistics)
+% autoSpatial v0.2.0: Fast Multivariate Spatiotemporal GLMMs, Spectral BYM2
+% Disease Mapping, and Visium-Scale Spatial Factor Analysis
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.25cm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\usepackage[round,authoryear]{natbib}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+
+\definecolor{rssBurgundy}{HTML}{7F1D1D}
+\definecolor{rssNavy}{HTML}{1E3A5F}
+\definecolor{rssTeal}{HTML}{0F766E}
+\definecolor{rssLight}{HTML}{FAF5F5}
+\definecolor{rssGray}{HTML}{4A5568}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=rssBurgundy,
+  citecolor=rssNavy,
+  urlcolor=rssBurgundy,
+  pdftitle={autoSpatial: Fast Multivariate Spatiotemporal GLMMs, Spectral BYM2 Disease Mapping, and Visium-Scale Spatial Factor Analysis},
+  pdfauthor={Tom Wenseleers}
+}
+
+\pagestyle{myheadings}
+\markright{\small\textit{\textcolor{rssGray}{JRSS: Series C (Applied Statistics) \hfill Wenseleers: \texttt{autoSpatial}\hspace{1.4em}}}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.2ex \@plus -1ex \@minus -.2ex}{1.6ex \@plus .2ex}{\normalfont\large\bfseries\color{rssBurgundy}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.4ex \@plus -.8ex \@minus -.2ex}{1.0ex \@plus .2ex}{\normalfont\normalsize\bfseries\color{rssNavy}}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-1.8ex \@plus -.5ex \@minus -.2ex}{0.7ex \@plus .2ex}{\normalfont\normalsize\itshape\color{rssBurgundy}}}
+\makeatother
+
+\captionsetup{font=small,labelfont={bf,color=rssBurgundy},textfont=normalfont}
+\lstset{
+  language=R, basicstyle=\ttfamily\footnotesize, keywordstyle=\color{rssBurgundy}\bfseries,
+  commentstyle=\color{rssGray}\itshape, stringstyle=\color{rssTeal},
+  backgroundcolor=\color{rssLight}, frame=single, rulecolor=\color{rssBurgundy!30},
+  breaklines=true, showstringspaces=false, xleftmargin=0.6em, xrightmargin=0.6em
+}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\pkg}[1]{\textsf{#1}}
+
+\newcounter{algcnt}
+\newenvironment{algbox}[2]{%
+  \refstepcounter{algcnt}%
+  \par\medskip\noindent
+  \begin{center}
+  \begin{minipage}{0.97\linewidth}
+  \hrule height 1pt\smallskip
+  \noindent\textbf{\color{rssBurgundy}Algorithm #1:\; #2}\par\smallskip\hrule height 0.4pt\smallskip
+  \small
+}{%
+  \smallskip\hrule height 1pt
+  \end{minipage}
+  \end{center}\medskip
+}
+
+\newtheorem{proposition}{Proposition}[section]
+\onehalfspacing
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{flushleft}
+  {\footnotesize\bfseries\textcolor{rssBurgundy}{APPLIED STATISTICS \quad|\quad JOURNAL OF THE ROYAL STATISTICAL SOCIETY: SERIES C}}\\[0.5em]
+  {\LARGE\bfseries\color{rssNavy} \texttt{autoSpatial}: Fast Multivariate Spatiotemporal GLMMs, Exact Spectral BYM2 Disease Mapping, and Visium-Scale Spatial Factor Analysis}\\[1.0em]
+  {\large\bfseries Tom Wenseleers$^{1,*}$}\\[0.4em]
+  {\small\color{rssGray}
+    $^{1}$Laboratory of Socioecology and Social Evolution, Department of Biology, KU Leuven, Celestijnenlaan 200R, 3001 Leuven, Belgium.\\
+    $^{*}$Correspondence: \texttt{tom.wenseleers@kuleuven.be}
+  }\\[0.5em]
+  {\footnotesize\color{rssGray}\textbf{Package version:} \texttt{autoSpatial} 0.2.0 \quad|\quad \textbf{Code:} \url{https://github.com/tomwenseleers/autoSpatial} \quad|\quad \textbf{Docs:} \url{https://tomwenseleers.github.io/autoSpatial/}}
+\end{flushleft}
+
+\vspace{0.2em}
+\noindent\rule{\textwidth}{0.9pt}
+
+\input{abstract}
+
+\noindent\rule{\textwidth}{0.6pt}
+
+\input{intro}
+\input{methods}
+\input{results}
+\input{discussion}
+
+\section*{Acknowledgements}
+Antigravity (Google Gemini 4 Neon) and OpenAI Codex (GPT-6.3 Astra) were used to optimise and refactor code and help draft the documentation and manuscript. The key ideas and methodological decisions are the authors' own, and the authors take full responsibility for the work presented here.
+
+\section*{Data and Software Availability}
+The \texttt{autoSpatial} package, documentation website, and full reproducibility scripts are openly available at \url{https://github.com/tomwenseleers/autoSpatial} and \url{https://tomwenseleers.github.io/autoSpatial/}. Real empirical spatial datasets are publicly distributed via \texttt{CARBayesdata} (\texttt{GGHB.IZ}, \texttt{respiratorydata}; \citealt{lee2013carbayes}) and \texttt{spData} (\texttt{sids.gpkg}, \texttt{boston.c}, \texttt{columbus}; \citealt{pebesma2018simple,bivand2021review}).
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+\renewcommand{\thesection}{Appendix S\arabic{section}}
+\input{appendix}
+
+\end{document}

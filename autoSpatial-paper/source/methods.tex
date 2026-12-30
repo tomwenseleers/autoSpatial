@@ -1,0 +1,69 @@
+\section{Methodology}
+\label{sec:methods}
+
+\subsection{Exact Spectral Riebler-Scaled BYM2 Laplace-REML}
+\label{sec:meth_bym2}
+
+For areal data observed over $N$ administrative polygons with symmetric binary adjacency matrix $\mathbf{W} \in \{0,1\}^{N\times N}$, let $\mathbf{Q} = \operatorname{diag}(\mathbf{W}\mathbf{1}) - \mathbf{W}$ denote the combinatorial graph Laplacian. Let $C$ denote the number of connected components (including any isolated islands), and let $\mathbf{Q} = \mathbf{V}_+ \operatorname{diag}(\lambda_1,\dots,\lambda_{M_b}) \mathbf{V}_+^\top$ be the spectral decomposition restricted to the $M_b = N - C$ strictly positive eigenvalues $\lambda_m > 0$ (spanning the sum-to-zero structured subspace; \citealt{rue2005gaussian}).
+
+Following \citet{sorbye2014scaling} and \citet{riebler2016intuitive}, \texttt{bym2\_precision()} scales the precision matrix to $\mathbf{Q}_* = s\mathbf{Q}$ where $s = \exp\!\big(N^{-1}\sum_{i=1}^N \log([\mathbf{Q}^+]_{ii})\big)$ (using the generalised inverse $\mathbf{Q}^+ = \mathbf{V}_+\operatorname{diag}(\lambda_m^{-1})\mathbf{V}_+^\top$), ensuring that the geometric-mean marginal variance of the intrinsic CAR field equals $1$. The BYM2 spatial random effect $\mathbf{f} \in \mathbb{R}^N$ mixes structured spatial clustering and unstructured i.i.d.\ heterogeneity via a total marginal variance $\sigma^2 > 0$ and interpretable mixing fraction $\phi \in [0, 1]$:
+\begin{equation}
+  \mathbf{f} \sim \mathcal{N}_N\!\Big(\mathbf{0},\; \sigma^2\big[\phi\,\mathbf{Q}_*^+ + (1 - \phi)\,\mathbf{I}_N\big]\Big).
+  \label{eq:bym2_prior}
+\end{equation}
+The crucial numerical insight exploited by \texttt{autoSpatial} is that the orthonormal Laplacian eigenvectors $\mathbf{V}_+$ \emph{simultaneously diagonalise} both $\mathbf{Q}_*^+$ and $\mathbf{I}_N$ on the constrained subspace (supplemented by orthogonalised indicator contrasts for disconnected components if $C > 1$). Writing $\mathbf{f} = \mathbf{B}\mathbf{u}$ with $\mathbf{B} = \mathbf{V}_+$, the exact BYM2 prior precision on $\mathbf{u} \in \mathbb{R}^{M_b}$ is strictly diagonal:
+\begin{equation}
+  P_m(\sigma^2, \phi) = \left[\sigma^2\!\left(\frac{\phi}{s\lambda_m} + 1 - \phi\right)\right]^{-1}, \qquad m = 1,\dots,M_b.
+  \label{eq:bym2_diag}
+\end{equation}
+For any of the six response families (\texttt{gaussian}, \texttt{binomial}, \texttt{poisson}, \texttt{nb}, \texttt{zinb}, \texttt{gamma}) with linear predictor $\boldsymbol{\eta} = \mathbf{o} + \mathbf{X}\boldsymbol{\beta} + \mathbf{B}\mathbf{u}$, inner damped Newton in \texttt{spatial\_glm\_reml\_cpp()} converges quadratically to the joint mode $(\hat{\boldsymbol{\beta}}, \hat{\mathbf{u}})$ with Hessian $\mathbf{H}_{\text{full}} = \begin{pmatrix} \mathbf{X}^\top\mathbf{W}\mathbf{X} & \mathbf{X}^\top\mathbf{W}\mathbf{B} \\ \mathbf{B}^\top\mathbf{W}\mathbf{X} & \mathbf{B}^\top\mathbf{W}\mathbf{B} + \operatorname{diag}(\mathbf{P}) \end{pmatrix}$. Outer optimisation maximises the exact 2-D Laplace restricted marginal log-likelihood \citep{breslow1993approximate,wood2011fast}
+\begin{equation}
+  \ell_{\text{REML}}(\sigma^2, \phi) = \ell(\mathbf{y} \mid \hat{\boldsymbol{\eta}}) - \frac{1}{2}\sum_{m=1}^{M_b} P_m \hat{u}_m^2 + \frac{1}{2}\sum_{m=1}^{M_b} \log P_m - \frac{1}{2}\log|\mathbf{H}_{\text{full}}|
+  \label{eq:bym2_reml}
+\end{equation}
+jointly over $(\log\sigma^2, \operatorname{logit}\phi)$ via a global coarse grid followed by Nelder--Mead / coordinate refinement, returning exact $2 \times 2$ observed REML curvature standard errors for $(\hat{\sigma}, \hat{\phi})$ alongside Schur-complement observed and spatial-block Huber--White sandwich covariances for $\hat{\boldsymbol{\beta}}$ (Appendix~S1).
+
+\subsection{Continuous 2-D/3-D Spatiotemporal GLMMs via Fellner--Schall REML}
+\label{sec:meth_cont}
+
+For point-referenced coordinates $\mathbf{s}_i = (s_{i,1}, s_{i,2}) \in \mathbb{R}^2$ (and optional time $t_i \in \mathbb{R}$), \texttt{spatial\_basis()} constructs a low-rank ($M_b \ll N$) basis matrix $\mathbf{B} \in \mathbb{R}^{N \times M_b}$ and strictly positive diagonal roughness penalty $\mathbf{d}_{\text{pen}} \in \mathbb{R}_+^{M_b}$ using either tensor-product cubic B-splines with discrete second-difference roughness matrices or radial Mat{\'e}rn-3/2 reproducing-kernel eigenbases \citep{wood2003thin,cressie2008fixed,solin2020hilbert,riutort2023practical}. Every basis is centred against the intercept and orthogonally diagonalised so the roughness penalty reduces to $\frac{\lambda}{2}\sum_{m=1}^{M_b} d_{\text{pen},m} u_m^2$ with zero off-diagonal penalty terms.
+
+Rather than running outer grid search or cross-validation over $\lambda$, \texttt{spatial\_glm\_reml\_cpp()} alternates inner damped Fisher-Newton for $(\hat{\boldsymbol{\beta}}, \hat{\mathbf{u}})$ with the exact closed-form Fellner--Schall REML smoothing update \citep{schall1991estimation,wood2017fellner}:
+\begin{equation}
+  \lambda^{\text{new}} = \lambda \cdot \frac{\operatorname{tr}\!\big(\mathbf{P}_\lambda^{-1}\mathbf{S}_\lambda\big) - \operatorname{tr}\!\big(\mathbf{H}_{\text{full}}^{-1}\mathbf{S}_\lambda\big)}{\hat{\mathbf{u}}^\top \mathbf{S}_\lambda \hat{\mathbf{u}}},
+  \label{eq:fellner_schall}
+\end{equation}
+where $\mathbf{S}_\lambda = \operatorname{diag}(\mathbf{d}_{\text{pen}})$ and $\mathbf{P}_\lambda = \lambda \mathbf{S}_\lambda$. Equation~\eqref{eq:fellner_schall} is guaranteed to stay strictly positive, requires no matrix-derivative back-propagation, converges to the exact REML stationary point in 6--12 outer iterations, and simultaneously selects the optimal spatial smoothness scale that minimises spatial-confounding bias in $\hat{\boldsymbol{\beta}}$ \citep{dupont2022spatial}.
+
+\subsection{Visium-Scale Multivariate ZINB/NB2 Spatial Factor Analysis}
+\label{sec:meth_visium}
+
+For multivariate spatial omics $\mathbf{Y} \in (\mathbb{R}\cup\{\texttt{NA}\})^{N \times S}$ ($S > 1$ genes across $N$ tissue spots) with covariates $\mathbf{X} \in \mathbb{R}^{N \times P}$ and spatial basis $(\mathbf{B}, \mathbf{d}_{\text{pen}})$, \texttt{spatial\_glmm()} models every observed entry $(i, s)$ through a shared $K$-dimensional smooth spatial domain manifold $\mathbf{F} = \mathbf{B}\mathbf{U} \in \mathbb{R}^{N \times K}$ ($\mathbf{U} \in \mathbb{R}^{M_b \times K}$) with gene-specific loadings $\boldsymbol{\Lambda} \in \mathbb{R}^{S \times K}$:
+\begin{equation}
+  \eta_{i,s} = o_{i,s} + \mathbf{x}_i^\top \boldsymbol{\beta}_s + \mathbf{f}_i^\top \boldsymbol{\lambda}_s.
+  \label{eq:visium_eta}
+\end{equation}
+To select $K$ automatically with zero cross-validation:
+\begin{enumerate}
+  \item Fit $K = 0$ per-gene baseline GLMs (including profiled NB2 dispersion $\theta_s$ and ZINB structural zero probability $\pi_s$) in OpenMP parallel across $S$ genes, forming the standardised Fisher score residual matrix $\mathbf{R}_{\text{score}} \in \mathbb{R}^{N \times S}$.
+  \item Project $\mathbf{R}_{\text{score}}$ onto the covariate-orthogonalised spatial basis $\mathbf{Q}_B = \operatorname{orth}\!\big((\mathbf{I}_N - \mathbf{P}_X)\mathbf{B}\big) \in \mathbb{R}^{N \times M_b}$, forming the compact $M_b \times S$ projected signal matrix $\mathbf{M} = \mathbf{Q}_B^\top \mathbf{R}_{\text{score}}$.
+  \item Apply unknown-noise Gavish--Donoho optimal hard thresholding \citep{gavish2014optimal} anchored to the empirical median singular value of $\mathbf{M}$ (with conservative overdispersion guard factor $c_{\text{rank}} = 1.48$) to select $\hat{K} \ge 0$ automatically (Appendix~S2).
+\end{enumerate}
+Given $\hat{K}$, \texttt{spatial\_multivar\_fit\_cpp()} executes column-major OpenMP alternating Fisher-Newton: (a)~in parallel across genes $s = 1,\dots,S$, update $(\boldsymbol{\beta}_s, \boldsymbol{\lambda}_s)$ plus profiled dispersions $\theta_s$ and ZINB zero-inflation $\pi_s$ using pure C++17 thread-safe digamma/trigamma implementations (extracting all raw pointers prior to \texttt{\#pragma omp parallel} for strict thread safety); (b)~in parallel across factors $k = 1,\dots,\hat{K}$, update spline/Mat{\'e}rn coefficients $\mathbf{u}_k \in \mathbb{R}^{M_b}$ with per-factor Fellner--Schall REML smoothing penalties $\lambda_{u,k}$ and orthogonalise $\mathbf{F}$. Post-convergence, \texttt{spatial\_multivar\_diag\_cpp()} computes exact loading-projected observed Schur and spatial-block Huber--White sandwich CIs for every gene's differential-expression slope $\hat{\boldsymbol{\beta}}_s$ in parallel.
+
+\subsection{Geographically Disjoint Spatial-Block Universal Inference}
+\label{sec:meth_ui}
+
+Randomly splitting neighbouring counties or adjacent Visium spots leaks spatial structure across folds \citep{roberts2017cross}. \texttt{split\_spatial\_blocks()} clusters coordinates (or graph spectral embeddings of $\mathbf{W}$) into $B$ contiguous geographic blocks and assigns entire blocks to strictly disjoint training ($\mathcal{T}$) and validation ($\mathcal{V}$) cohorts. To test fixed covariates $H_0: \boldsymbol{\beta}_{\text{non-int}} = \mathbf{0}$ on $\mathcal{V}$ without B-spline extrapolation artifacts across geographic gaps, \texttt{validate\_spatial(..., null\_mode = "val\_refit")} fixes the trained covariate predictor $\hat{\mathbf{o}}_{\text{train}} = \mathbf{X}_{\mathcal{V}}\hat{\boldsymbol{\beta}}_{\text{train}}$ as a known offset while marginalising the validation-block spatial random field via Laplace REML, comparing it against the validation-refitted null ($\boldsymbol{\beta}_{\text{non-int}} = \mathbf{0}$) to yield the exact finite-sample Universal Inference e-value $E_{\text{UI}}$ (Appendix~S3; \citealt{wasserman2020universal}), accompanied by a spatial-block clustered paired $t$-test (\texttt{null\_mode = "train\_refit"}). Algorithm~1 summarises the unified framework.
+
+\begin{algbox}{1}{Unified Spectral BYM2, Spatiotemporal REML, and Visium ZINB Factorisation (\code{spatial\_glmm()})}
+\label{alg:autospatial}
+\textbf{Input:} Outcome $\mathbf{Y} \in \mathbb{R}^{N\times S}$, covariates $\mathbf{X}$, offsets $\mathbf{O}$, adjacency $\mathbf{W}$ (BYM2) or coords $\mathbf{S}$ (B-spline/Mat{\'e}rn), family $\in \{\text{gaussian}, \text{binomial}, \text{poisson}, \text{nb}, \text{zinb}, \text{gamma}\}$, threads $T$.
+\begin{enumerate}
+  \item \textbf{Spectral / Smooth Basis:} For BYM2, diagonalise Riebler-scaled ICAR Laplacian $\mathbf{Q}_*$ to form $(\mathbf{B}, \boldsymbol{\lambda})$ with diagonal precision \eqref{eq:bym2_diag}. For continuous coordinates, construct centred roughness-orthogonalised B-spline or Mat{\'e}rn-3/2 basis $(\mathbf{B}, \mathbf{d}_{\text{pen}})$.
+  \item \textbf{Univariate Path ($S = 1$):} Run \texttt{spatial\_glm\_reml\_cpp()} to maximise exact 2-D Laplace REML \eqref{eq:bym2_reml} (BYM2) or alternate Newton with Fellner--Schall REML \eqref{eq:fellner_schall} (continuous); compute REML curvature SEs for $(\hat{\sigma}, \hat{\phi})$ plus Schur observed and spatial-block Huber--White sandwich CIs for $\hat{\boldsymbol{\beta}}$.
+  \item \textbf{Multivariate Spatial Omics Path ($S > 1$):} Fit $K=0$ baseline GLMs in OpenMP; project score residuals onto $\mathbf{Q}_B$ and select $\hat{K}$ via unknown-noise Gavish--Donoho calibration; run column-major OpenMP alternating Fisher-Newton (\texttt{spatial\_multivar\_fit\_cpp()}) with per-factor Fellner--Schall REML and pure-C++ ZINB/NB2 updates; assemble parallel Schur \& block-sandwich DE CIs.
+  \item \textbf{Geographically Disjoint Validation (\code{validate\_spatial()}):} Partition into contiguous spatial blocks; evaluate marginal Laplace Universal Inference e-value $E_{\text{UI}}$ and block-paired predictive $t$-test.
+\end{enumerate}
+\textbf{Output:} Smoothed spatial field $\hat{\mathbf{f}}$ (or tissue domains $\hat{\mathbf{F}}$), $(\hat{\sigma}, \hat{\phi})$, deconfounded $\hat{\boldsymbol{\beta}}$ with obs./sandwich 95\% CIs, and spatial-block UI $\log e$.
+\end{algbox}

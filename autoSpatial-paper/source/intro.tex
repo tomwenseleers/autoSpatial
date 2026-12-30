@@ -1,0 +1,85 @@
+\section{Introduction}
+\label{sec:intro}
+
+Spatially and spatiotemporally correlated non-Gaussian data arise across two historically separate frontiers of applied statistics. In spatial epidemiology, official statistics, and environmental econometrics, analysts map disease incidence, mortality, crime, or housing outcomes across discrete administrative polygons (counties, health districts, or census tracts) using conditional autoregressive (CAR) and Besag--York--Molli{\'e} (BYM/BYM2) mixed models \citep{clayton1987empirical,besag1974spatial,besag1991bayesian,cressie1989spatial,leroux2000estimation,wakefield2007disease,riebler2016intuitive,anselin1988spatial,harrison1978hedonic}. Simultaneously, in modern spatial genomics—most prominently 10x Visium and Slide-seq spatial transcriptomics—biologists measure $S = 100$--$5{,}000$ Zero-Inflated Negative Binomial (ZINB) gene expression counts simultaneously across $N = 3{,}000$--$20{,}000$ continuous 2-D tissue coordinates \citep{stahl2016visualization,svensson2018spatialde,sun2020statistical,shang2022spatially,velten2022identifying,townes2023nonnegative}.
+
+Despite their superficial differences in application domain and dimensionality, both regimes share the exact same underlying statistical structure: generalised linear mixed models with smooth spatial random fields, severe risk of spatial confounding when covariates vary geographically, and spatial leakage under naive random data splitting \citep{cressie1993statistics,banerjee2014hierarchical,hodges2010adding,roberts2017cross}. Yet practitioners currently face four persistent methodological and software barriers (Table~\ref{tab:spatial_comp}):
+
+\begin{enumerate}
+  \item \textbf{Fragmentation and slow MCMC / memory bottlenecks across areal and continuous regimes.} Standard Bayesian areal disease-mapping tools such as \texttt{CARBayes} \citep{lee2013carbayes} require tens of thousands of MCMC iterations per model and do not extend to multivariate spatial genomics. While Integrated Nested Laplace Approximation (\texttt{R-INLA}; \citealt{rue2009approximate,lindgren2011explicit}) revolutionised univariate latent Gaussian spatial modelling, it relies on heavy external binaries outside CRAN and becomes memory-intensive when jointly modelling hundreds of non-Gaussian count genes across $10{,}000$ spots. Conversely, frequentist spatial suites such as \texttt{spaMM} \citep{rousset2014testing}, \texttt{mgcv} \citep{wood2017gam}, and \texttt{spatialreg} \citep{bivand2021review} excel at univariate areal or smooth models but do not natively combine exact Riebler-scaled BYM2 spectral Laplace-REML \citep{riebler2016intuitive} with Visium-scale multivariate ZINB spatial factorisation.
+  \item \textbf{Catastrophic spatial confounding in differential expression and ecological regression.} Whenever an exposure covariate $\mathbf{x}_i$ (such as socioeconomic deprivation, air pollution $\text{NO}_x$, or a spatial tissue perturbation) exhibits broad geographic gradients aligned with unmeasured spatially structured risk factors, naive non-spatial GLMs suffer severe omitted-variable bias and collapse to $0$--$8\%$ empirical 95\% confidence-interval coverage \citep{hodges2010adding,paciorek2010importance,hanks2015restricted,dupont2022spatial,khan2020restricted,zimmerman2022deconfounding}. Even when a spatial random field is included, using unpenalised or poorly tuned spatial smoothness biases covariate estimates unless roughness penalties are selected rigorously via REML \citep{wood2011fast,wood2017fellner,dupont2022spatial}.
+  \item \textbf{Manual factor-rank selection and zero-inflation fragility in spatial transcriptomics.} Multivariate spatial factor methods such as MEFISTO \citep{velten2022identifying}, SpatialPCA \citep{shang2022spatially}, and Nonnegative Spatial Factorization (NSF; \citealt{townes2023nonnegative}) either assume pre-normalised Gaussian counts, rely on slow variational Gaussian-process inference, or require the user to specify the number of latent tissue domains $K$ manually—risking over-splitting homogeneous tissues or missing subtle anatomical niches under heavy 40--70\% technical dropout \citep{lambert1992zero}.
+  \item \textbf{Spatial leakage in out-of-sample model validation.} Randomly assigning adjacent counties or neighbouring Visium spots to training and validation folds violates conditional independence and dramatically inflates false-positive validation rates \citep{roberts2017cross}. Meanwhile, naive B-spline or GP extrapolation across large geographically held-out holes induces severe boundary artifacts when testing fixed covariates out-of-sample.
+\end{enumerate}
+
+\subsection{Unified Spectral BYM2, Continuous Fellner--Schall REML, and Visium ZINB Framework}
+
+We introduce \texttt{autoSpatial} (v0.2.0), a lean, multithreaded R/C++17 OpenMP package (\url{https://github.com/tomwenseleers/autoSpatial}) that bridges areal disease mapping, spatial econometrics, continuous spatiotemporal regression, and high-dimensional spatial transcriptomics inside one compiled Laplace-REML engine supporting six observation families (\texttt{gaussian}, \texttt{binomial}, \texttt{poisson}, \texttt{nb}, \texttt{zinb}, and \texttt{gamma}) with exposure offsets and native missing values (Figure~\ref{fig:arch}):
+
+\begin{itemize}
+  \item \textbf{Exact spectral Riebler-scaled BYM2 Laplace-REML.} In \texttt{bym2\_precision()}, diagonalising the exact \citet{sorbye2014scaling}--\citet{riebler2016intuitive} scaled Besag ICAR Laplacian transforms the coupled BYM2 prior $\sigma^2(\phi\mathbf{Q}_*^+ + (1-\phi)\mathbf{I}_N)$ into a strictly diagonal prior precision $P_m(\sigma^2,\phi)$, enabling exact 2-D Laplace REML estimation of $(\sigma^2, \phi)$, exact $2 \times 2$ REML curvature standard errors, and Schur-complement plus spatial-block Huber--White sandwich CIs in fractions of a second.
+  \item \textbf{Continuous 2-D/3-D spatiotemporal GLMMs via roughness-orthogonalised bases and Fellner--Schall REML.} For continuous coordinates $\mathbf{s}_i \in \mathbb{R}^2$ (and optional time $t_i$), \texttt{spatial\_basis()} constructs centred, roughness-orthogonalised low-rank cubic B-spline or Mat{\'e}rn-3/2 bases \citep{cressie2008fixed,wood2003thin,solin2020hilbert} paired with closed-form Fellner--Schall REML smoothing updates \citep{schall1991estimation,wood2017fellner}.
+  \item \textbf{Visium-scale multivariate ZINB/NB2 spatial factor analysis with automatic rank selection.} For $S > 1$ spatial responses, \texttt{spatial\_glmm()} combines unknown-noise Gavish--Donoho rank calibration \citep{gavish2014optimal} on spatially projected score residuals with column-major OpenMP alternating Fisher-Newton, pure C++17 thread-safe digamma/trigamma dispersion/zero-inflation updates, and per-factor Fellner--Schall REML smoothness---scaling to $10{,}000 \times 100$ ZINB spatial transcriptomics ($1{,}000{,}000$ entries, $47.2\%$ zeros) in $2.97$\,s on 8 laptop threads.
+  \item \textbf{Geographically disjoint marginal Laplace Universal Inference.} Partitioning polygons or tissue spots into contiguous geographic blocks via \texttt{split\_spatial\_blocks()} \citep{roberts2017cross} and fixing trained covariate offsets inside a validation-refitted marginal Laplace likelihood eliminates spline extrapolation artifacts and delivers exact finite-sample Universal Inference e-values \citep{wasserman2020universal,ramdas2023game}.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={rectangle, rounded corners=4pt, draw=rssBurgundy, fill=rssLight, thick,
+              text width=3.55cm, align=center, minimum height=1.1cm, font=\small},
+  core/.style={rectangle, rounded corners=5pt, draw=rssNavy, fill=rssNavy!9, very thick,
+               text width=4.65cm, align=center, minimum height=1.25cm, font=\small\bfseries},
+  outbox/.style={rectangle, rounded corners=4pt, draw=rssTeal, fill=rssTeal!8, thick,
+                 text width=3.75cm, align=center, minimum height=1.1cm, font=\small},
+  arr/.style={-{Stealth[length=2.4mm]}, thick, color=rssNavy}
+]
+  \node[box] (in1) {\textbf{Spatial Geometry}\\Areal adjacency $\mathbf{W}$ (\texttt{sf}),\\continuous 2-D coords $\mathbf{s}_i$,\\or 3-D spacetime $(\mathbf{s}_i, t_i)$};
+  \node[box, below=0.55cm of in1] (in2) {\textbf{6 Response Families}\\Gaussian, Binomial, Poisson,\\NB2, ZINB (47\%+ zeros),\\Gamma + offsets \& \texttt{NA}};
+  \node[box, below=0.55cm of in2] (in3) {\textbf{Predictors \& Scale}\\Spatially confounded $\mathbf{X}$,\\univariate ($S=1$) or\\Visium omics ($S\ge 100$)};
+
+  \node[core, right=1.1cm of in1, yshift=-0.1cm] (eng1) {1.\ Spectral BYM2 / Smooth Basis\\{\normalfont\footnotesize Riebler-scaled ICAR eigen-basis\\or orthogonalised B-spline / Mat{\'e}rn-3/2}};
+  \node[core, below=0.55cm of eng1] (eng2) {2.\ OpenMP Laplace-REML Engine\\{\normalfont\footnotesize 2-D BYM2 REML $(\sigma^2,\phi)$,\\Fellner--Schall REML smoothness,\\GD auto-rank ZINB spatial factors}};
+  \node[core, below=0.55cm of eng2] (eng3) {3.\ Spatial-Block Inference\\{\normalfont\footnotesize Schur observed \& block-clustered\\Huber--White sandwich CIs,\\marginal Laplace block UI}};
+
+  \node[outbox, right=1.1cm of eng1] (out1) {\textbf{Disease \& Risk Maps}\\Smoothed relative risks,\\exact BYM2 mixing $\hat{\phi}$ \&\\95\% REML curvature CIs};
+  \node[outbox, below=0.55cm of out1] (out2) {\textbf{Tissue Spatial Domains}\\Auto-rank latent fields $\hat{\mathbf{F}}$,\\deconfounded DE slopes\\(24$\times$ lower RMSE)};
+  \node[outbox, below=0.55cm of out2] (out3) {\textbf{Leakage-Free Validation}\\Geographically disjoint\\Universal Inf.\ $\log e$ \&\\block-paired $t$-tests};
+
+  \draw[arr] (in1.east) -- (eng1.west);
+  \draw[arr] (in2.east) -- (eng2.west);
+  \draw[arr] (in3.east) -- (eng2.west);
+  \draw[arr] (eng1.south) -- (eng2.north);
+  \draw[arr] (eng2.south) -- (eng3.north);
+  \draw[arr] (eng1.east) -- (out1.west);
+  \draw[arr] (eng2.east) -- (out2.west);
+  \draw[arr] (eng3.east) -- (out3.west);
+\end{tikzpicture}%
+}
+\caption{Unified architecture of \texttt{autoSpatial} v0.2.0. Areal adjacency graphs and continuous 2-D/3-D coordinates enter spectral BYM2 or orthogonalised spline/Mat{\'e}rn bases powering compiled C++17 OpenMP Laplace-REML, automatic-rank Visium-scale ZINB factorisation, spatial-block Huber--White sandwich CIs, and geographically disjoint Universal Inference.}
+\label{fig:arch}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Comparison of \texttt{autoSpatial} v0.2.0 against flagship areal disease-mapping, spatial econometrics, and spatial genomics packages.}
+\label{tab:spatial_comp}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Capability} & \textbf{\texttt{autoSpatial}} & \textbf{\texttt{CARBayes}} & \textbf{\texttt{R-INLA}} & \textbf{\texttt{spaMM}} & \textbf{\texttt{mgcv}} & \textbf{\texttt{NSF}/\texttt{MEFISTO}} \\
+\midrule
+Exact Riebler-scaled BYM2 & \textbf{Yes (Spectral REML)} & Leroux/BYM MCMC & Yes (INLA) & CAR (no BYM2) & MRF (no $\phi$) & No \\
+Continuous 2-D/3-D smooths & \textbf{Yes (Fellner--Schall)} & No & SPDE mesh & Mat{\'e}rn & TPS/B-spline & GP VI \\
+Native ZINB / NB2 / Gamma & \textbf{6 families} & G/B/P & Multiple & Multiple & Multiple & Pois/NB/G \\
+Multivariate Visium factors ($S\ge 100$) & \textbf{Yes (auto-rank, 3\,s)} & No & Heavy RAM & No & No & Manual $K$, mins \\
+Spatial-block Huber--White CIs & \textbf{Yes} & Posterior CrI & Posterior CrI & Observed Hess. & Observed Hess. & VI approx. \\
+Spatial-block Universal Inf. & \textbf{Yes (exact finite-sample)} & No & No & No & No & No \\
+Zero external dependencies & \textbf{CRAN-pure C++17} & Yes & Non-CRAN bin & Yes & Yes & Python/GPU \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

@@ -1,0 +1,5 @@
+"Dataset","Method","Time_s","Slope_Est","Slope_SE","Spatial_Mix"
+"Glasgow Respiratory (N=271)","autoSpatial (BYM2 REML)",1.86,0.245911314493703,0.0142013346606046,0.00407013771589613
+"Glasgow Respiratory (N=271)","CARBayes (Leroux MCMC 25k)",5.16,0.245377734041654,0.0151088096713727,0.152727999821125
+"Glasgow Respiratory (N=271)","spaMM (CAR Laplace)",3.14,0.244289570667484,0.0153060827558448,NA
+"Glasgow Respiratory (N=271)","Naive Poisson GLM",0,0.232861551242715,0.00729666061176023,0

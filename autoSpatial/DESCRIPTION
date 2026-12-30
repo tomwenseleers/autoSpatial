@@ -1,0 +1,35 @@
+Package: autoSpatial
+Type: Package
+Title: Fast Multivariate Spatiotemporal GLMMs, BYM2 Disease Mapping and Spatial Transcriptomics
+Version: 0.2.0
+Date: 2026-12-29
+Authors@R: person("Tom", "Wenseleers", role = c("aut", "cre"),
+                  email = "tom.wenseleers@kuleuven.be")
+Description: Fast R/C++17 OpenMP framework for univariate and multivariate
+    spatial and spatiotemporal Generalised Linear Mixed Models (GLMMs) across
+    Gaussian, Binomial, Poisson, Negative Binomial (NB2), Zero-Inflated
+    Negative Binomial (ZINB), and Gamma outcomes with exposure offsets and
+    native missing values. Unifies areal disease mapping (exact Riebler-scaled
+    BYM2, Leroux, and ICAR models via spectral Laplace-REML), continuous 2-D/3-D
+    spatiotemporal B-spline and Matern basis fields with 9-point Gauss-Hermite
+    nugget marginalisation and Fellner-Schall REML smoothness selection, and
+    high-dimensional multivariate spatial factor models (scaling to 10,000+
+    Visium spatial transcriptomics spots in seconds) with automatic spatial
+    factor rank selection, spatial-confounding Schur-complement and block
+    Huber-White sandwich confidence intervals, and geographically disjoint
+    Universal Inference validation.
+URL: https://tomwenseleers.github.io/autoSpatial/,
+    https://github.com/tomwenseleers/autoSpatial
+BugReports: https://github.com/tomwenseleers/autoSpatial/issues
+License: GPL (>= 2)
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: Rcpp, stats
+LinkingTo: Rcpp
+Suggests: spdep, mgcv, ggplot2, emmeans, marginaleffects, insight, DHARMa,
+    generics, testthat (>= 3.0.0), knitr, rmarkdown, pkgdown
+VignetteBuilder: knitr
+SystemRequirements: C++17, OpenMP (optional)
+NeedsCompilation: yes
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.2
