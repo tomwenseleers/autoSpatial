@@ -139,6 +139,37 @@ NB/ZINB, shape for Gamma; default `2.0`).</p></dd>
   and `truth`.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. BYM2 areal Poisson disease-mapping benchmark with spatial confounding</span></span></span>
+<span class="r-in"><span><span class="va">sim_bym</span> <span class="op">&lt;-</span> <span class="fu">sim_spatial</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  N <span class="op">=</span> <span class="fl">100L</span>, S <span class="op">=</span> <span class="fl">1L</span>, family <span class="op">=</span> <span class="st">"poisson"</span>, spatial_type <span class="op">=</span> <span class="st">"bym2"</span>,</span></span>
+<span class="r-in"><span>  beta_true <span class="op">=</span> <span class="fl">0.55</span>, confound <span class="op">=</span> <span class="fl">0.65</span>, sigma_spatial <span class="op">=</span> <span class="fl">0.70</span>, phi_bym2 <span class="op">=</span> <span class="fl">0.80</span>,</span></span>
+<span class="r-in"><span>  seed <span class="op">=</span> <span class="fl">1L</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"BYM2 grid: N = %d | Confounding cor(x1, f_true) = %.2f\n"</span>,</span></span>
+<span class="r-in"><span>            <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">sim_bym</span><span class="op">$</span><span class="va">Y</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">sim_bym</span><span class="op">$</span><span class="va">X</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>, <span class="va">sim_bym</span><span class="op">$</span><span class="va">f_true</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> BYM2 grid: N = 100 | Confounding cor(x1, f_true) = 0.53</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># 2. Continuous spatial ecology Negative Binomial benchmark</span></span></span>
+<span class="r-in"><span><span class="va">sim_nb</span> <span class="op">&lt;-</span> <span class="fu">sim_spatial</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  N <span class="op">=</span> <span class="fl">150L</span>, S <span class="op">=</span> <span class="fl">1L</span>, family <span class="op">=</span> <span class="st">"nb"</span>, spatial_type <span class="op">=</span> <span class="st">"continuous"</span>,</span></span>
+<span class="r-in"><span>  beta_true <span class="op">=</span> <span class="fl">0.60</span>, confound <span class="op">=</span> <span class="fl">0.50</span>, disp <span class="op">=</span> <span class="fl">2.5</span>, seed <span class="op">=</span> <span class="fl">2L</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">sim_nb</span><span class="op">$</span><span class="va">Y</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   0.000   1.000   2.500   5.593   8.000  79.000 </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># 3. Multivariate Visium-style ZINB spatial transcriptomics cohort (K = 2 factors)</span></span></span>
+<span class="r-in"><span><span class="va">sim_st</span> <span class="op">&lt;-</span> <span class="fu">sim_spatial</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  N <span class="op">=</span> <span class="fl">160L</span>, S <span class="op">=</span> <span class="fl">12L</span>, K_true <span class="op">=</span> <span class="fl">2L</span>, family <span class="op">=</span> <span class="st">"zinb"</span>,</span></span>
+<span class="r-in"><span>  sigma_spatial <span class="op">=</span> <span class="fl">0.85</span>, pi0 <span class="op">=</span> <span class="fl">0.25</span>, seed <span class="op">=</span> <span class="fl">3L</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"ZINB matrix: %dx%d | Empirical zero fraction: %.1f%%\n"</span>,</span></span>
+<span class="r-in"><span>            <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sim_st</span><span class="op">$</span><span class="va">Y</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">sim_st</span><span class="op">$</span><span class="va">Y</span><span class="op">)</span>, <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">sim_st</span><span class="op">$</span><span class="va">Y</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ZINB matrix: 160x12 | Empirical zero fraction: 46.4%</span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

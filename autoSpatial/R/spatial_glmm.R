@@ -54,6 +54,7 @@
 #' @param data Optional data frame when `Y` is supplied as a model formula.
 #'
 #' @return An object of class `"autoSpatial"`.
+#' @example examples/spatial_glmm.R
 #'
 #' @useDynLib autoSpatial, .registration = TRUE
 #' @importFrom Rcpp evalCpp

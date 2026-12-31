@@ -28,6 +28,7 @@
 #'
 #' @return A list with `Y`, `X`, `coords`, `W`, `offset`, `f_true`, `beta_true`,
 #'   and `truth`.
+#' @example examples/sim_spatial.R
 #' @export
 sim_spatial <- function(N = 400L, S = 1L, K_true = 3L,
                         family = c("gaussian", "binomial", "poisson", "nb", "zinb", "gamma"),

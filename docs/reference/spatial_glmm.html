@@ -202,12 +202,80 @@ spatial-block Huber-White sandwich covariance estimation.</p></dd>
 <dt id="arg-ncores">ncores<a class="anchor" aria-label="anchor" href="#arg-ncores"></a></dt>
 <dd><p>Number of OpenMP threads (default `1L`).</p></dd>
 
+
+<dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
+<dd><p>Optional data frame when `Y` is supplied as a model formula.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class `"autoSpatial"`.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. BYM2 areal disease mapping across 100 contiguous health districts</span></span></span>
+<span class="r-in"><span><span class="co">#    with population log-expected-count offsets and spatially confounded deprivation</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">10L</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sim_bym</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim_spatial.html">sim_spatial</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  N <span class="op">=</span> <span class="fl">100L</span>, S <span class="op">=</span> <span class="fl">1L</span>, family <span class="op">=</span> <span class="st">"poisson"</span>, spatial_type <span class="op">=</span> <span class="st">"bym2"</span>,</span></span>
+<span class="r-in"><span>  beta_true <span class="op">=</span> <span class="fl">0.55</span>, confound <span class="op">=</span> <span class="fl">0.60</span>, sigma_spatial <span class="op">=</span> <span class="fl">0.70</span>, phi_bym2 <span class="op">=</span> <span class="fl">0.75</span>,</span></span>
+<span class="r-in"><span>  seed <span class="op">=</span> <span class="fl">10L</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">expected_cases</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sim_bym</span><span class="op">$</span><span class="va">W</span><span class="op">)</span>, <span class="fl">8</span>, <span class="fl">25</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">obs_cases</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sim_bym</span><span class="op">$</span><span class="va">W</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                   <span class="va">expected_cases</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.2</span> <span class="op">+</span> <span class="fl">0.55</span> <span class="op">*</span> <span class="va">sim_bym</span><span class="op">$</span><span class="va">X</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">sim_bym</span><span class="op">$</span><span class="va">f_true</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">sim_bym</span><span class="op">$</span><span class="va">X</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="st">"deprivation"</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">fit_bym</span> <span class="op">&lt;-</span> <span class="fu">spatial_glmm</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  Y <span class="op">=</span> <span class="va">obs_cases</span>, X <span class="op">=</span> <span class="va">sim_bym</span><span class="op">$</span><span class="va">X</span>, W <span class="op">=</span> <span class="va">sim_bym</span><span class="op">$</span><span class="va">W</span>, offset <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">expected_cases</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  family <span class="op">=</span> <span class="st">"poisson"</span>, spatial_type <span class="op">=</span> <span class="st">"bym2"</span>, ncores <span class="op">=</span> <span class="fl">1L</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_bym</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> autoSpatial Univariate GLMM (poisson | spatial = bym2 | N = 100)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   BYM2 REML: sigma = 0.584, phi = 0.488 (spatial mixing) | edf = 71.3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Log-lik = -229.67 | Converged = TRUE (0.840 s)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Fixed-effect estimates (sandwich SEs):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         term estimate      se    lower   upper      z    p_value</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  (Intercept)  -0.1708 0.02246 -0.21480 -0.1267 -7.602  2.915e-14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  deprivation   0.7049 0.02380  0.65826  0.7515 29.622 7.709e-193</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   BYM2:sigma   0.5842 0.07281  0.45759  0.7459     NA         NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     BYM2:phi   0.4885 0.32529  0.06929  0.9245     NA         NA</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># 2. Continuous 2-D spatial ecology NB2 GLMM via formula interface</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">20L</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sim_eco</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim_spatial.html">sim_spatial</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  N <span class="op">=</span> <span class="fl">160L</span>, S <span class="op">=</span> <span class="fl">1L</span>, family <span class="op">=</span> <span class="st">"nb"</span>, spatial_type <span class="op">=</span> <span class="st">"continuous"</span>,</span></span>
+<span class="r-in"><span>  beta_true <span class="op">=</span> <span class="fl">0.65</span>, confound <span class="op">=</span> <span class="fl">0.50</span>, sigma_spatial <span class="op">=</span> <span class="fl">0.75</span>, disp <span class="op">=</span> <span class="fl">3.0</span>, seed <span class="op">=</span> <span class="fl">20L</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">df_eco</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  counts <span class="op">=</span> <span class="va">sim_eco</span><span class="op">$</span><span class="va">Y</span>,</span></span>
+<span class="r-in"><span>  canopy <span class="op">=</span> <span class="va">sim_eco</span><span class="op">$</span><span class="va">X</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>,</span></span>
+<span class="r-in"><span>  habitat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"riparian"</span>, <span class="st">"upland"</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fl">160L</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit_eco</span> <span class="op">&lt;-</span> <span class="fu">spatial_glmm</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">counts</span> <span class="op">~</span> <span class="va">canopy</span> <span class="op">+</span> <span class="va">habitat</span>, data <span class="op">=</span> <span class="va">df_eco</span>, coords <span class="op">=</span> <span class="va">sim_eco</span><span class="op">$</span><span class="va">coords</span>,</span></span>
+<span class="r-in"><span>  family <span class="op">=</span> <span class="st">"nb"</span>, spatial_type <span class="op">=</span> <span class="st">"bspline"</span>, n_knots <span class="op">=</span> <span class="fl">5L</span>, ncores <span class="op">=</span> <span class="fl">1L</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_eco</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   (Intercept)        canopy habitatupland </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    0.97782103    0.60648263   -0.04326498 </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># 3. Multivariate Visium-style ZINB spatial transcriptomics with automatic rank selection</span></span></span>
+<span class="r-in"><span><span class="va">sim_st</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim_spatial.html">sim_spatial</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  N <span class="op">=</span> <span class="fl">180L</span>, S <span class="op">=</span> <span class="fl">12L</span>, K_true <span class="op">=</span> <span class="fl">2L</span>, family <span class="op">=</span> <span class="st">"zinb"</span>,</span></span>
+<span class="r-in"><span>  sigma_spatial <span class="op">=</span> <span class="fl">0.90</span>, pi0 <span class="op">=</span> <span class="fl">0.20</span>, seed <span class="op">=</span> <span class="fl">31L</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit_st</span> <span class="op">&lt;-</span> <span class="fu">spatial_glmm</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  Y <span class="op">=</span> <span class="va">sim_st</span><span class="op">$</span><span class="va">Y</span>, X <span class="op">=</span> <span class="va">sim_st</span><span class="op">$</span><span class="va">X</span>, coords <span class="op">=</span> <span class="va">sim_st</span><span class="op">$</span><span class="va">coords</span>,</span></span>
+<span class="r-in"><span>  family <span class="op">=</span> <span class="st">"zinb"</span>, n_knots <span class="op">=</span> <span class="fl">5L</span>, n_factors <span class="op">=</span> <span class="st">"auto"</span>, ncores <span class="op">=</span> <span class="fl">1L</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit_st</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> autoSpatial Multivariate Spatial Factor GLMM (zinb | spatial = bspline | N = 180 x S = 12)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Spatial factors K = 1 | Log-lik = -4432.73 | Converged = TRUE (5 iters, 0.03 s)</span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

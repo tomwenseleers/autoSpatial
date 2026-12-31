@@ -16,6 +16,7 @@
 #'
 #' @return A list of class `"autoSpatial_basis"` with `B`, `pen_d`, `scale`,
 #'   `n_components`, and `type = "bym2"`.
+#' @example examples/bym2_precision.R
 #' @export
 bym2_precision <- function(W, tol = 1e-8) {
   W <- as.matrix(W)
@@ -67,6 +68,7 @@ bym2_precision <- function(W, tol = 1e-8) {
 #' @return An object of class `"autoSpatial_basis"` containing `B`, `pen_d`,
 #'   and basis metadata for exact out-of-sample evaluation via
 #'   [predict_spatial()].
+#' @example examples/spatial_basis.R
 #' @export
 spatial_basis <- function(coords, n_knots = 6L, time = NULL, n_time_knots = 4L,
                           type = c("bspline", "matern"), max_basis = 80L) {

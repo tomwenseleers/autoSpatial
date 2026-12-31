@@ -15,6 +15,7 @@
 #'
 #' @return A `data.frame` of estimates, SEs, confidence bounds, z-scores, and
 #'   p-values.
+#' @example examples/confint.autoSpatial.R
 #' @export
 confint.autoSpatial <- function(object, parm = NULL, level = 0.95,
                                 se_type = c("sandwich", "observed"),
@@ -92,6 +93,7 @@ confint.autoSpatial <- function(object, parm = NULL, level = 0.95,
 #' @param type `"response"` (default) or `"link"`.
 #'
 #' @return Numeric vector (univariate) or matrix (multivariate) of predictions.
+#' @example examples/predict_spatial.R
 #' @export
 predict_spatial <- function(object, new_X = NULL, new_coords = NULL,
                             new_time = NULL, new_offset = NULL,
@@ -143,6 +145,7 @@ predict_spatial <- function(object, new_X = NULL, new_coords = NULL,
 #'
 #' @return A list with `train_idx`, `val_idx`, `block_id`, `train_blocks`, and
 #'   `val_blocks`.
+#' @example examples/split_spatial_blocks.R
 #' @export
 split_spatial_blocks <- function(coords = NULL, W = NULL, n_blocks = 12L,
                                  prop_train = 0.5, seed = NULL) {
@@ -196,6 +199,7 @@ split_spatial_blocks <- function(coords = NULL, W = NULL, n_blocks = 12L,
 #'
 #' @return A list with `null_mode`, `test`, `log_e`, `e_value`, `p_value`,
 #'   `confirmed`, and `n_val`.
+#' @example examples/validate_spatial.R
 #' @export
 validate_spatial <- function(fit_train, Y_val, X_val = NULL, coords_val = NULL,
                              offset_val = NULL, block_val = NULL,

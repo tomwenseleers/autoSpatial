@@ -42,6 +42,7 @@ summary.autoSpatial <- function(object, se_type = c("sandwich", "observed"), ...
 #' @param ... Unused.
 #'
 #' @return A `ggplot` object.
+#' @example examples/plot.autoSpatial.R
 #' @export
 plot.autoSpatial <- function(x, coords = NULL, factor = 1L, ...) {
   if (!requireNamespace("ggplot2", quietly = TRUE)) stop("Install ggplot2 to plot.")

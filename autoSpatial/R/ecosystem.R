@@ -38,6 +38,7 @@ NULL
 #' @param seed Optional RNG seed for \code{simulate()}.
 #' @param ... Further arguments.
 #' @name autoSpatial_extractors
+#' @example examples/autoSpatial_extractors.R
 #' @export
 coef.autoSpatial <- function(object, response = 1L, ...) {
   if (identical(object$mode, "univariate")) return(object$beta)
