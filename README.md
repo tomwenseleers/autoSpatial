@@ -1,10 +1,10 @@
-﻿# autoSpatial: Fast Multivariate Spatiotemporal GLMMs, Spectral BYM2 Disease Mapping & Visium Spatial Factor Analysis
+# autoSpatial: Fast Multivariate Spatiotemporal GLMMs, Spectral BYM2 Disease Mapping & Visium Spatial Factor Analysis
 
 **`autoSpatial`** (v0.2.0) is a CRAN-pure, multithreaded R/C++17 OpenMP package unifying **exact Riebler-scaled areal BYM2 disease mapping**, **continuous 2-D/3-D spatiotemporal GLMMs**, and **Visium-scale multivariate spatial factor analysis** across Gaussian, Binomial, Poisson, Negative Binomial (`"nb"`), Zero-Inflated Negative Binomial (`"zinb"`), and Gamma outcomes with exposure offsets and native missingness (`NA`).
 
 * **Documentation & Vignettes:** https://tomwenseleers.github.io/autoSpatial/
 * **GitHub Repository:** https://github.com/tomwenseleers/autoSpatial
-* **Manuscript (*JRSS: Series C* format, 18 pp.):** [autoSpatial.pdf](autoSpatial-paper/autoSpatial.pdf)
+* **Preliminary manuscript draft (potential target journal: *JRSS: Series C*, 18 pp.):** [autoSpatial.pdf](autoSpatial-paper/autoSpatial.pdf)
 
 ## Key Methodological Features
 
@@ -55,11 +55,11 @@ fit <- spatial_glmm(sim$Y, sim$X, coords = sim$coords, family = "zinb",
 print(fit)
 head(confint(fit, se_type = "sandwich"))
 
-# Formula interface + native emmeans / marginaleffects / DHARMa interoperability
+# Formula interface + native emmeans / marginaleffects / effects / DHARMa interoperability
 # fit_fm <- spatial_glmm(y ~ trt + x1, data = df, coords = coords, family = "poisson")
-# emmeans::emmeans(fit_fm, ~ trt, type = "response"); marginaleffects::avg_slopes(fit_fm, variables = "x1")
+# emmeans::emmeans(fit_fm, ~ trt, type = "response"); plot(effects::allEffects(fit_fm)); marginaleffects::avg_slopes(fit_fm, variables = "x1")
 ```
 
 ## Acknowledgements
 
-Antigravity (Google Gemini 4 Neon) and OpenAI Codex (GPT-6.3 Astra) were used to optimise and refactor code and help draft the documentation and manuscript. The key ideas and methodological decisions are the authors' own, and the authors take full responsibility for the work presented here.
+Antigravity (Google Gemini 4 Neon) and OpenAI Codex (GPT-6.3 Astra) were used to optimise and refactor code and help draft the documentation and manuscript. The key ideas and methodological decisions are the author's own, and the author takes full responsibility for the work presented here.

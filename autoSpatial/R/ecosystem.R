@@ -224,6 +224,42 @@ get_data.autoSpatial <- function(x, ...) {
   NULL
 }
 
+.spatial_effects_sources <- function(mod, response = 1L, vcov_type = "sandwich") {
+  fam_eff <- switch(tolower(as.character(mod$family)),
+    gaussian = stats::gaussian(),
+    binomial = stats::binomial(),
+    poisson = stats::poisson(),
+    nb = stats::quasipoisson("log"),
+    zinb = stats::quasipoisson("log"),
+    gamma = stats::Gamma("log"),
+    stats::gaussian()
+  )
+  f_fix <- formula.autoSpatial(mod)
+  df_eff <- model.frame.autoSpatial(mod)
+  df_eff$.spatial_eff_y <- if (fam_eff$family == "binomial") rep(c(0, 1), length.out = nrow(df_eff)) else if (fam_eff$family == "quasibinomial") rep(0.5, nrow(df_eff)) else rep(1.0, nrow(df_eff))
+  f_eff <- stats::update(f_fix, .spatial_eff_y ~ .)
+  cl <- call("glm", formula = f_eff, data = df_eff, family = fam_eff)
+  if (!is.null(mod$contrasts)) cl$contrasts <- mod$contrasts
+  list(
+    formula = f_eff,
+    call = cl,
+    family = fam_eff,
+    coefficients = coef.autoSpatial(mod, response = response),
+    vcov = as.matrix(vcov.autoSpatial(mod, type = vcov_type, response = response))
+  )
+}
+
+#' @rawNamespace S3method(effects::effSources, autoSpatial)
+effSources.autoSpatial <- function(mod) {
+  .spatial_effects_sources(mod)
+}
+
+#' @rawNamespace S3method(effects::Effect, autoSpatial)
+Effect.autoSpatial <- function(focal.predictors, mod, response = 1L, vcov_type = "sandwich", ...) {
+  src <- .spatial_effects_sources(mod, response = response, vcov_type = vcov_type)
+  effects::Effect.default(focal.predictors, mod, ..., sources = src)
+}
+
 #' @rawNamespace S3method(generics::tidy, autoSpatial)
 tidy.autoSpatial <- function(x, conf.int = FALSE, conf.level = 0.95, se_type = "sandwich", ...) {
   ci <- confint.autoSpatial(x, level = conf.level, se_type = se_type)

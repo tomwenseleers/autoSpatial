@@ -26,7 +26,7 @@ Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports: Rcpp, stats
 LinkingTo: Rcpp
-Suggests: spdep, mgcv, ggplot2, emmeans, marginaleffects, insight, DHARMa,
+Suggests: spdep, mgcv, ggplot2, emmeans, marginaleffects, effects, insight, DHARMa,
     generics, testthat (>= 3.0.0), knitr, rmarkdown, pkgdown
 VignetteBuilder: knitr
 SystemRequirements: C++17, OpenMP (optional)

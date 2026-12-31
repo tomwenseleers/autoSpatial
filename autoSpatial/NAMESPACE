@@ -2,6 +2,8 @@
 
 S3method(coef,autoSpatial)
 S3method(confint,autoSpatial)
+S3method(effects::Effect, autoSpatial)
+S3method(effects::effSources, autoSpatial)
 S3method(emmeans::emm_basis, autoSpatial)
 S3method(emmeans::recover_data, autoSpatial)
 S3method(fitted,autoSpatial)

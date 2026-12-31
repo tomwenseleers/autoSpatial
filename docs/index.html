@@ -65,7 +65,7 @@
 <strong>GitHub Repository:</strong> <a href="https://github.com/tomwenseleers/autoSpatial" class="external-link uri">https://github.com/tomwenseleers/autoSpatial</a>
 </li>
 <li>
-<strong>Manuscript (<em>JRSS: Series C</em> format, 18 pp.):</strong> <a href="autoSpatial-paper/autoSpatial.pdf">autoSpatial.pdf</a>
+<strong>Preliminary manuscript draft (potential target journal: <em>JRSS: Series C</em>, 18 pp.):</strong> <a href="autoSpatial-paper/autoSpatial.pdf">autoSpatial.pdf</a>
 </li>
 </ul>
 <div class="section level2">
@@ -181,14 +181,14 @@
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">fit</span>, se_type <span class="op">=</span> <span class="st">"sandwich"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Formula interface + native emmeans / marginaleffects / DHARMa interoperability</span></span>
+<span><span class="co"># Formula interface + native emmeans / marginaleffects / effects / DHARMa interoperability</span></span>
 <span><span class="co"># fit_fm &lt;- spatial_glmm(y ~ trt + x1, data = df, coords = coords, family = "poisson")</span></span>
-<span><span class="co"># emmeans::emmeans(fit_fm, ~ trt, type = "response"); marginaleffects::avg_slopes(fit_fm, variables = "x1")</span></span></code></pre></div>
+<span><span class="co"># emmeans::emmeans(fit_fm, ~ trt, type = "response"); plot(effects::allEffects(fit_fm)); marginaleffects::avg_slopes(fit_fm, variables = "x1")</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="acknowledgements">Acknowledgements<a class="anchor" aria-label="anchor" href="#acknowledgements"></a>
 </h2>
-<p>Antigravity (Google Gemini 4 Neon) and OpenAI Codex (GPT-6.3 Astra) were used to optimise and refactor code and help draft the documentation and manuscript. The key ideas and methodological decisions are the authors’ own, and the authors take full responsibility for the work presented here.</p>
+<p>Antigravity (Google Gemini 4 Neon) and OpenAI Codex (GPT-6.3 Astra) were used to optimise and refactor code and help draft the documentation and manuscript. The key ideas and methodological decisions are the author’s own, and the author takes full responsibility for the work presented here.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
