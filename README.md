@@ -60,6 +60,40 @@ head(confint(fit, se_type = "sandwich"))
 # emmeans::emmeans(fit_fm, ~ trt, type = "response"); plot(effects::allEffects(fit_fm)); marginaleffects::avg_slopes(fit_fm, variables = "x1")
 ```
 
+## Citation
+
+To cite **autoSpatial** in publications, please use the software citation and/or the accompanying preliminary manuscript draft (also available via `citation("autoSpatial")` in R and on the [Authors and Citation](https://tomwenseleers.github.io/autoSpatial/authors.html#citation) page):
+
+**Author(s):** Tom Wenseleers (KU Leuven)
+
+**R package:**
+
+> Wenseleers T (2027). *autoSpatial: Fast Multivariate Spatiotemporal GLMMs, BYM2 Disease Mapping and Spatial Transcriptomics*. R package version 0.2.0, <https://tomwenseleers.github.io/autoSpatial/>.
+
+```bibtex
+@Manual{autospatial_pkg,
+  title  = {autoSpatial: Fast Multivariate Spatiotemporal GLMMs, BYM2 Disease Mapping and Spatial Transcriptomics},
+  author = {Tom Wenseleers},
+  year   = {2027},
+  note   = {R package version 0.2.0},
+  url    = {https://tomwenseleers.github.io/autoSpatial/}
+}
+```
+
+**Preliminary manuscript draft (tentative title):**
+
+> Wenseleers T (2027). *autoSpatial: Fast Multivariate Spatiotemporal GLMMs, Spectral BYM2 Disease Mapping, and Visium-Scale Spatial Factor Analysis*. Preliminary manuscript draft, KU Leuven. Available at <https://github.com/tomwenseleers/autoSpatial/blob/main/autoSpatial-paper/autoSpatial.pdf>.
+
+```bibtex
+@Misc{autospatial_paper,
+  title        = {autoSpatial: Fast Multivariate Spatiotemporal GLMMs, Spectral BYM2 Disease Mapping, and Visium-Scale Spatial Factor Analysis},
+  author       = {Tom Wenseleers},
+  year         = {2027},
+  howpublished = {Preliminary manuscript draft, KU Leuven},
+  url          = {https://github.com/tomwenseleers/autoSpatial/blob/main/autoSpatial-paper/autoSpatial.pdf}
+}
+```
+
 ## Acknowledgements
 
 Antigravity (Google Gemini 4 Neon) and OpenAI Codex (GPT-6.3 Astra) were used to optimise and refactor code and help draft the documentation and manuscript. The key ideas and methodological decisions are the author's own, and the author takes full responsibility for the work presented here.
