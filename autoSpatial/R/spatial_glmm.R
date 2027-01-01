@@ -78,6 +78,10 @@ spatial_glmm <- function(Y, X = NULL, coords = NULL, W = NULL, time = NULL,
   t0 <- proc.time()[["elapsed"]]
   family <- match.arg(family)
   spatial_type <- match.arg(spatial_type)
+  if (is.null(ncores)) ncores <- .hpc_available_cores()
+  ncores <- max(1L, as.integer(ncores))
+  .prev_thr <- .hpc_with_threads(blas = .hpc_blas_cap(ncores), openmp = ncores)
+  on.exit(.hpc_restore_threads(.prev_thr), add = TRUE)
   fam_code <- match(family, c("gaussian", "binomial", "poisson", "nb", "zinb", "gamma")) - 1L
 
   # Optional formula interface: spatial_glmm(y ~ x1 + trt + offset(log(E)), data = df, coords/W = ...)

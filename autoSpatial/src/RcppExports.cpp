@@ -10,6 +10,18 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
+// hpc_threads_cpp
+Rcpp::List hpc_threads_cpp(int blas, int openmp);
+RcppExport SEXP _autoSpatial_hpc_threads_cpp(SEXP blasSEXP, SEXP openmpSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type blas(blasSEXP);
+    Rcpp::traits::input_parameter< int >::type openmp(openmpSEXP);
+    rcpp_result_gen = Rcpp::wrap(hpc_threads_cpp(blas, openmp));
+    return rcpp_result_gen;
+END_RCPP
+}
 // spatial_glm_reml_cpp
 List spatial_glm_reml_cpp(int fam, NumericVector y_vec, NumericVector offset_vec, NumericMatrix X_mat, NumericMatrix B_mat, NumericVector pen_d_vec, IntegerVector block_id, bool is_bym2, double lam_init, double phi_init, double disp_init, double pi0_init, int max_outer, int ncores);
 RcppExport SEXP _autoSpatial_spatial_glm_reml_cpp(SEXP famSEXP, SEXP y_vecSEXP, SEXP offset_vecSEXP, SEXP X_matSEXP, SEXP B_matSEXP, SEXP pen_d_vecSEXP, SEXP block_idSEXP, SEXP is_bym2SEXP, SEXP lam_initSEXP, SEXP phi_initSEXP, SEXP disp_initSEXP, SEXP pi0_initSEXP, SEXP max_outerSEXP, SEXP ncoresSEXP) {
@@ -83,6 +95,7 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
+    {"_autoSpatial_hpc_threads_cpp", (DL_FUNC) &_autoSpatial_hpc_threads_cpp, 2},
     {"_autoSpatial_spatial_glm_reml_cpp", (DL_FUNC) &_autoSpatial_spatial_glm_reml_cpp, 14},
     {"_autoSpatial_spatial_multivar_fit_cpp", (DL_FUNC) &_autoSpatial_spatial_multivar_fit_cpp, 16},
     {"_autoSpatial_spatial_multivar_diag_cpp", (DL_FUNC) &_autoSpatial_spatial_multivar_diag_cpp, 11},
